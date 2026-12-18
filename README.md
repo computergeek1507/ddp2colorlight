@@ -124,3 +124,8 @@ src/core/   engine, DDP receiver, Colorlight output, raw Ethernet, test patterns
 src/cli/    ddp2colorlight (command line)
 src/gui/    ddp2colorlight-gui (Dear ImGui + GLFW + OpenGL2)
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE). Dear ImGui (MIT) and GLFW (zlib) are downloaded at build time
+and statically linked into `ddp2colorlight-gui`.
