@@ -1,0 +1,91 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    # 22.04 so the binaries run on older distros (glibc 2.35+)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl-dev
+
+      - name: Configure
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Package
+        run: |
+          mkdir -p dist/ddp2colorlight-linux-x64
+          strip build/ddp2colorlight build/ddp2colorlight-gui
+          cp build/ddp2colorlight build/ddp2colorlight-gui README.md LICENSE dist/ddp2colorlight-linux-x64/
+          tar -C dist -czf ddp2colorlight-linux-x64.tar.gz ddp2colorlight-linux-x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ddp2colorlight-linux-x64
+          path: ddp2colorlight-linux-x64.tar.gz
+
+  windows:
+    # Cross-compiled with MinGW-w64: static exes, Npcap loaded at runtime
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MinGW-w64
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build mingw-w64 zip
+
+      - name: Configure
+        run: >
+          cmake -B build-win -G Ninja
+          -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake
+          -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build-win
+
+      - name: Package
+        run: |
+          mkdir -p dist/ddp2colorlight-win64
+          x86_64-w64-mingw32-strip build-win/ddp2colorlight.exe build-win/ddp2colorlight-gui.exe
+          cp build-win/ddp2colorlight.exe build-win/ddp2colorlight-gui.exe README.md LICENSE dist/ddp2colorlight-win64/
+          (cd dist && zip -r ../ddp2colorlight-win64.zip ddp2colorlight-win64)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ddp2colorlight-win64
+          path: ddp2colorlight-win64.zip
+
+  release:
+    # Publish a GitHub Release when a tag like v1.0.0 is pushed
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/ddp2colorlight-linux-x64.tar.gz
+            artifacts/ddp2colorlight-win64.zip
+          generate_release_notes: true

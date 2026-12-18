@@ -11,6 +11,14 @@ Two programs share the same engine:
 
 ![GUI](docs/gui.png)
 
+## Download
+
+Prebuilt Linux and Windows binaries are on the
+[Releases](https://github.com/computergeek1507/ddp2colorlight/releases) page. Builds of every
+commit are available as artifacts on the [Actions](https://github.com/computergeek1507/ddp2colorlight/actions) tab.
+
+To publish a release, push a tag: `git tag v1.0.0 && git push origin v1.0.0`.
+
 ## Windows
 
 1. Install [Npcap](https://npcap.com) with the normal installer (no SDK needed).
