@@ -90,3 +90,42 @@ jobs:
             artifacts/ddp2colorlight-win64.zip
           generate_release_notes: true
           fail_on_unmatched_files: true
+
+  rolling:
+    # Rolling "latest" prerelease, replaced on every push to main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: rolling-release
+      cancel-in-progress: true
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish rolling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          short=${GITHUB_SHA::7}
+          {
+            echo "Automatic build of \`main\` at ${short}, $(date -u '+%Y-%m-%d %H:%M UTC')."
+            echo
+            echo "**${COMMIT_MSG%%$'\n'*}**"
+            echo
+            echo "Not a tested release - use a tagged version for shows."
+          } > notes.md
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest \
+            artifacts/ddp2colorlight-linux-x64.tar.gz \
+            artifacts/ddp2colorlight-win64.zip \
+            --target "$GITHUB_SHA" \
+            --title "Latest build (main ${short})" \
+            --notes-file notes.md \
+            --prerelease

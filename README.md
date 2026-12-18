@@ -14,8 +14,14 @@ Two programs share the same engine:
 ## Download
 
 Prebuilt Linux and Windows binaries are on the
-[Releases](https://github.com/computergeek1507/ddp2colorlight/releases) page. Builds of every
-commit are available as artifacts on the [Actions](https://github.com/computergeek1507/ddp2colorlight/actions) tab.
+[Releases](https://github.com/computergeek1507/ddp2colorlight/releases) page:
+
+- **[latest](https://github.com/computergeek1507/ddp2colorlight/releases/tag/latest)**: rolling
+  prerelease, rebuilt on every commit to `main`
+- **v\*** tags: tested releases
+
+Builds of every branch and PR are also available as artifacts on the
+[Actions](https://github.com/computergeek1507/ddp2colorlight/actions) tab.
 
 To publish a release, push a tag: `git tag v1.0.0 && git push origin v1.0.0`.
 
