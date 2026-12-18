@@ -12,7 +12,7 @@ jobs:
     # 22.04 so the binaries run on older distros (glibc 2.35+)
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install dependencies
         run: |
@@ -33,7 +33,7 @@ jobs:
           cp build/ddp2colorlight build/ddp2colorlight-gui README.md LICENSE dist/ddp2colorlight-linux-x64/
           tar -C dist -czf ddp2colorlight-linux-x64.tar.gz ddp2colorlight-linux-x64
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ddp2colorlight-linux-x64
           path: ddp2colorlight-linux-x64.tar.gz
@@ -42,7 +42,7 @@ jobs:
     # Cross-compiled with MinGW-w64: static exes, Npcap loaded at runtime
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install MinGW-w64
         run: |
@@ -65,7 +65,7 @@ jobs:
           cp build-win/ddp2colorlight.exe build-win/ddp2colorlight-gui.exe README.md LICENSE dist/ddp2colorlight-win64/
           (cd dist && zip -r ../ddp2colorlight-win64.zip ddp2colorlight-win64)
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ddp2colorlight-win64
           path: ddp2colorlight-win64.zip
@@ -78,14 +78,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: |
             artifacts/ddp2colorlight-linux-x64.tar.gz
             artifacts/ddp2colorlight-win64.zip
           generate_release_notes: true
+          fail_on_unmatched_files: true
